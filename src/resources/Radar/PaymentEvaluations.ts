@@ -60,7 +60,7 @@ export interface PaymentEvaluation {
   events?: Array<PaymentEvaluation.Event>;
 
   /**
-   * If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+   * If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
    */
   livemode: boolean;
 
@@ -250,6 +250,7 @@ export namespace PaymentEvaluation {
 
   export type RequestedSignal =
     | 'bank_initiated_return'
+    | 'bot'
     | 'card_testing'
     | 'early_fraud_warning'
     | 'fraudulent_dispute'
@@ -273,6 +274,11 @@ export namespace PaymentEvaluation {
      * A payment evaluation signal with evaluated_at, risk_level, and score fields.
      */
     bank_initiated_return?: Signals.BankInitiatedReturn;
+
+    /**
+     * The likelihood that a bot, agent, or automated process is responsible for this `PaymentEvaluation`.
+     */
+    bot?: Signals.Bot | null;
 
     /**
      * The likelihood that this `PaymentEvaluation` is part of a card testing attack.
@@ -811,6 +817,23 @@ export namespace PaymentEvaluation {
       score: number | null;
     }
 
+    export interface Bot {
+      /**
+       * The time when this signal was evaluated.
+       */
+      evaluated_at: number;
+
+      /**
+       * Risk level of this signal, based on the score.
+       */
+      risk_level: Bot.RiskLevel;
+
+      /**
+       * Numeric score for this signal, returned with two decimal places. Possible values for evaluated payments are between 0 and 100, where higher scores indicate a higher likelihood of the signal being true.
+       */
+      score: number | null;
+    }
+
     export interface CardTesting {
       /**
        * The time when this signal was evaluated.
@@ -880,6 +903,17 @@ export namespace PaymentEvaluation {
     }
 
     export namespace BankInitiatedReturn {
+      export type RiskLevel =
+        | 'elevated'
+        | 'highest'
+        | 'low'
+        | 'normal'
+        | 'not_assessed'
+        | 'unknown'
+        | OtherString;
+    }
+
+    export namespace Bot {
       export type RiskLevel =
         | 'elevated'
         | 'highest'
@@ -963,7 +997,7 @@ export namespace Radar {
     metadata?: MetadataParam;
 
     /**
-     * The signals to return in the Payment Evaluation response. Must include `fraudulent_payment`. If omitted, only `fraudulent_payment` is returned.
+     * The signals to return in the Payment Evaluation response. Must include `fraudulent_payment`. If omitted for a tokenized card payment, the default signals are `fraudulent_payment`, `fraudulent_dispute`, and `early_fraud_warning`.
      */
     requested_signals?: Array<PaymentEvaluationCreateParams.RequestedSignal>;
   }
@@ -1047,6 +1081,7 @@ export namespace Radar {
 
     export type RequestedSignal =
       | 'bank_initiated_return'
+      | 'bot'
       | 'card_testing'
       | 'early_fraud_warning'
       | 'fraudulent_dispute'

@@ -97,7 +97,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderActivateGiftCardParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/activate_gift_card`,
@@ -127,7 +127,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderCashoutGiftCardParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/cashout_gift_card`,
@@ -142,7 +142,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderCheckGiftCardBalanceParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/check_gift_card_balance`,
@@ -157,7 +157,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderCollectInputsParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/collect_inputs`,
@@ -172,7 +172,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderCollectPaymentMethodParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/collect_payment_method`,
@@ -187,7 +187,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderConfirmPaymentIntentParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/confirm_payment_intent`,
@@ -202,7 +202,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderProcessPaymentIntentParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/process_payment_intent`,
@@ -217,7 +217,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderProcessSetupIntentParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/process_setup_intent`,
@@ -232,7 +232,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params?: Terminal.ReaderRefundPaymentParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/refund_payment`,
@@ -247,7 +247,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderReloadGiftCardParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/reload_gift_card`,
@@ -262,7 +262,7 @@ export class ReaderResource extends StripeResource {
     id: string,
     params: Terminal.ReaderSetReaderDisplayParams,
     options?: RequestOptions
-  ): Promise<Response<Reader>> {
+  ): Promise<Response<Reader | DeletedReader>> {
     return this._makeRequest(
       'POST',
       `/v1/terminal/readers/${encodeURIComponent(id)}/set_reader_display`,
@@ -318,7 +318,7 @@ export interface Reader {
   last_seen_at: number | null;
 
   /**
-   * If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+   * If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
    */
   livemode: boolean;
 
@@ -702,6 +702,11 @@ export namespace Reader {
       collect_config?: CollectPaymentMethod.CollectConfig;
 
       /**
+       * Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
+       */
+      currency?: string;
+
+      /**
        * Most recent PaymentIntent processed by the reader.
        */
       payment_intent: string | PaymentIntent;
@@ -714,6 +719,11 @@ export namespace Reader {
        * Related guides: [Payment Methods](https://docs.stripe.com/payments/payment-methods) and [More Payment Scenarios](https://docs.stripe.com/payments/more-payment-scenarios).
        */
       payment_method?: PaymentMethod;
+
+      /**
+       * Represents a surcharge to be displayed on the reader
+       */
+      surcharge?: CollectPaymentMethod.Surcharge;
     }
 
     export interface ConfirmPaymentIntent {
@@ -726,6 +736,11 @@ export namespace Reader {
        * Represents a per-transaction override of a reader configuration
        */
       confirm_config?: ConfirmPaymentIntent.ConfirmConfig;
+
+      /**
+       * Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
+       */
+      currency?: string;
 
       /**
        * Most recent PaymentIntent processed by the reader.
@@ -1320,9 +1335,26 @@ export namespace Reader {
         skip_tipping?: boolean;
 
         /**
+         * Surcharge notice to be displayed to the cardholder on the reader screen.
+         */
+        surcharge_notice?: string;
+
+        /**
          * Represents a per-transaction tipping configuration
          */
         tipping?: CollectConfig.Tipping;
+      }
+
+      export interface Surcharge {
+        /**
+         * The maximum surcharge amount allowed for this PaymentIntent. Not returned when surcharge validation is disabled.
+         */
+        maximum_amount?: number;
+
+        /**
+         * Whether a surcharge can be applied to this PaymentIntent.
+         */
+        status: Surcharge.Status;
       }
 
       export namespace CollectConfig {
@@ -1333,14 +1365,60 @@ export namespace Reader {
           amount_eligible?: number;
         }
       }
+
+      export namespace Surcharge {
+        export type Status = 'available' | 'unavailable' | OtherString;
+      }
     }
 
     export namespace ConfirmPaymentIntent {
       export interface ConfirmConfig {
         /**
+         * Surcharge amount to be used when confirming the PaymentIntent
+         */
+        amount_surcharge?: number;
+
+        /**
          * If the customer doesn't abandon authenticating the payment, they're redirected to this URL after completion.
          */
         return_url?: string;
+
+        /**
+         * Configure surcharge related parameters for the transaction.
+         */
+        surcharge?: ConfirmConfig.Surcharge | null;
+      }
+
+      export namespace ConfirmConfig {
+        export interface Surcharge {
+          /**
+           * Surcharge amount to be used when confirming the PaymentIntent
+           */
+          amount: number;
+
+          /**
+           * The consent information for the surcharge.
+           */
+          consent?: Surcharge.Consent | null;
+        }
+
+        export namespace Surcharge {
+          export interface Consent {
+            /**
+             * Surcharge amount to be used when confirming the PaymentIntent
+             */
+            collection: Consent.Collection;
+
+            /**
+             * The notice to display to the customer when collecting consent for surcharging.
+             */
+            notice: string | null;
+          }
+
+          export namespace Consent {
+            export type Collection = 'disabled' | 'enabled' | OtherString;
+          }
+        }
       }
     }
 

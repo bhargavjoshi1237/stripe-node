@@ -116,7 +116,7 @@ export interface Configuration {
   is_default: boolean;
 
   /**
-   * If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+   * If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
    */
   livemode: boolean;
 
@@ -156,6 +156,8 @@ export namespace Configuration {
   }
 
   export interface Features {
+    browser_binding?: Features.BrowserBinding;
+
     customer_update: Features.CustomerUpdate;
 
     invoice_history: Features.InvoiceHistory;
@@ -184,6 +186,13 @@ export namespace Configuration {
   }
 
   export namespace Features {
+    export interface BrowserBinding {
+      /**
+       * Whether the feature is enabled.
+       */
+      enabled: boolean;
+    }
+
     export interface CustomerUpdate {
       /**
        * The types of customer updates that are supported. When empty, customers are not updateable.
