@@ -73,15 +73,21 @@ import {
 } from './RecipientVerifications.js';
 import {
   V2 as V2Namespace14,
+  SpendingMandate,
+  SpendingMandateResource,
+} from './SpendingMandates.js';
+import {
+  V2 as V2Namespace15,
   Transaction,
   TransactionResource,
 } from './Transactions.js';
 import {
-  V2 as V2Namespace15,
+  V2 as V2Namespace16,
   TransactionEntry,
   TransactionEntryResource,
 } from './TransactionEntries.js';
 import {FinancialAddressCreditSimulation} from './FinancialAddressCreditSimulations.js';
+import {FinancialAddressDebitSimulation} from './FinancialAddressDebitSimulations.js';
 import {FinancialAddressGeneratedMicrodeposits} from './FinancialAddressGeneratedMicrodeposits.js';
 import {TestHelpers} from './TestHelpers/index.js';
 
@@ -99,9 +105,11 @@ export {PayoutMethodsBankAccountSpec} from './PayoutMethodsBankAccountSpec.js';
 export {ReceivedCredit} from './ReceivedCredits.js';
 export {ReceivedDebit} from './ReceivedDebits.js';
 export {RecipientVerification} from './RecipientVerifications.js';
+export {SpendingMandate} from './SpendingMandates.js';
 export {Transaction} from './Transactions.js';
 export {TransactionEntry} from './TransactionEntries.js';
 export {FinancialAddressCreditSimulation} from './FinancialAddressCreditSimulations.js';
+export {FinancialAddressDebitSimulation} from './FinancialAddressDebitSimulations.js';
 export {FinancialAddressGeneratedMicrodeposits} from './FinancialAddressGeneratedMicrodeposits.js';
 
 export class MoneyManagement {
@@ -119,6 +127,7 @@ export class MoneyManagement {
   receivedCredits: ReceivedCreditResource;
   receivedDebits: ReceivedDebitResource;
   recipientVerifications: RecipientVerificationResource;
+  spendingMandates: SpendingMandateResource;
   transactions: TransactionResource;
   transactionEntries: TransactionEntryResource;
   testHelpers: TestHelpers;
@@ -140,6 +149,7 @@ export class MoneyManagement {
     this.receivedCredits = new ReceivedCreditResource(stripe);
     this.receivedDebits = new ReceivedDebitResource(stripe);
     this.recipientVerifications = new RecipientVerificationResource(stripe);
+    this.spendingMandates = new SpendingMandateResource(stripe);
     this.transactions = new TransactionResource(stripe);
     this.transactionEntries = new TransactionEntryResource(stripe);
     this.testHelpers = new TestHelpers(stripe);
@@ -174,6 +184,7 @@ export declare namespace MoneyManagement {
   export {OutboundPaymentQuote, OutboundPaymentQuoteResource};
   export import OutboundSetupIntentListParams = V2Namespace6.MoneyManagement.OutboundSetupIntentListParams;
   export import OutboundSetupIntentCreateParams = V2Namespace6.MoneyManagement.OutboundSetupIntentCreateParams;
+  export import OutboundSetupIntentCreateFromFinancialConnectionsParams = V2Namespace6.MoneyManagement.OutboundSetupIntentCreateFromFinancialConnectionsParams;
   export import OutboundSetupIntentRetrieveParams = V2Namespace6.MoneyManagement.OutboundSetupIntentRetrieveParams;
   export import OutboundSetupIntentUpdateParams = V2Namespace6.MoneyManagement.OutboundSetupIntentUpdateParams;
   export import OutboundSetupIntentCancelParams = V2Namespace6.MoneyManagement.OutboundSetupIntentCancelParams;
@@ -210,15 +221,22 @@ export declare namespace MoneyManagement {
   export import RecipientVerificationRetrieveParams = V2Namespace13.MoneyManagement.RecipientVerificationRetrieveParams;
   export import RecipientVerificationAcknowledgeParams = V2Namespace13.MoneyManagement.RecipientVerificationAcknowledgeParams;
   export {RecipientVerification, RecipientVerificationResource};
-  export import TransactionListParams = V2Namespace14.MoneyManagement.TransactionListParams;
-  export import TransactionRetrieveParams = V2Namespace14.MoneyManagement.TransactionRetrieveParams;
-  export import TransactionUpdateParams = V2Namespace14.MoneyManagement.TransactionUpdateParams;
-  export import TransactionRefreshRegulatoryReceiptParams = V2Namespace14.MoneyManagement.TransactionRefreshRegulatoryReceiptParams;
+  export import SpendingMandateListParams = V2Namespace14.MoneyManagement.SpendingMandateListParams;
+  export import SpendingMandateCreateParams = V2Namespace14.MoneyManagement.SpendingMandateCreateParams;
+  export import SpendingMandateRetrieveParams = V2Namespace14.MoneyManagement.SpendingMandateRetrieveParams;
+  export import SpendingMandateUpdateParams = V2Namespace14.MoneyManagement.SpendingMandateUpdateParams;
+  export import SpendingMandateCancelParams = V2Namespace14.MoneyManagement.SpendingMandateCancelParams;
+  export {SpendingMandate, SpendingMandateResource};
+  export import TransactionListParams = V2Namespace15.MoneyManagement.TransactionListParams;
+  export import TransactionRetrieveParams = V2Namespace15.MoneyManagement.TransactionRetrieveParams;
+  export import TransactionUpdateParams = V2Namespace15.MoneyManagement.TransactionUpdateParams;
+  export import TransactionRefreshRegulatoryReceiptParams = V2Namespace15.MoneyManagement.TransactionRefreshRegulatoryReceiptParams;
   export {Transaction, TransactionResource};
-  export import TransactionEntryListParams = V2Namespace15.MoneyManagement.TransactionEntryListParams;
-  export import TransactionEntryRetrieveParams = V2Namespace15.MoneyManagement.TransactionEntryRetrieveParams;
+  export import TransactionEntryListParams = V2Namespace16.MoneyManagement.TransactionEntryListParams;
+  export import TransactionEntryRetrieveParams = V2Namespace16.MoneyManagement.TransactionEntryRetrieveParams;
   export {TransactionEntry, TransactionEntryResource};
   export {FinancialAddressCreditSimulation};
+  export {FinancialAddressDebitSimulation};
   export {FinancialAddressGeneratedMicrodeposits};
   export {TestHelpers};
 }
