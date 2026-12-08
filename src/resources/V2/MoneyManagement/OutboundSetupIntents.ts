@@ -168,6 +168,11 @@ export namespace V2 {
         bank_account?: PayoutMethodData.BankAccount;
 
         /**
+         * The type specific details of the card payout method.
+         */
+        card?: PayoutMethodData.Card;
+
+        /**
          * Open Enum. The type of payout method to be created.
          */
         type: PayoutMethodData.Type;
@@ -213,6 +218,28 @@ export namespace V2 {
           swift_code?: string;
         }
 
+        export interface Card {
+          /**
+           * The currency of the card.
+           */
+          currency: string;
+
+          /**
+           * The expiration month of the card.
+           */
+          exp_month: string;
+
+          /**
+           * The expiration year of the card.
+           */
+          exp_year: string;
+
+          /**
+           * The card number.
+           */
+          number: string;
+        }
+
         export type Type = 'bank_account' | 'card' | OtherString;
 
         export namespace BankAccount {
@@ -253,6 +280,11 @@ export namespace V2 {
          * The type specific details of the bank account payout method.
          */
         bank_account?: PayoutMethodData.BankAccount;
+
+        /**
+         * The type specific details of the card payout method.
+         */
+        card?: PayoutMethodData.Card;
 
         /**
          * Open Enum. The type of payout method to be created/updated.
@@ -296,6 +328,28 @@ export namespace V2 {
            * The swift code of the bank account, if present.
            */
           swift_code?: string;
+        }
+
+        export interface Card {
+          /**
+           * The currency of the card.
+           */
+          currency?: string;
+
+          /**
+           * The expiration month of the card.
+           */
+          exp_month?: string;
+
+          /**
+           * The expiration year of the card.
+           */
+          exp_year?: string;
+
+          /**
+           * The card number. This can only be passed when creating a new credential on an outbound setup intent in the requires_payout_method state.
+           */
+          number?: string;
         }
 
         export type Type = 'bank_account' | 'card' | OtherString;
