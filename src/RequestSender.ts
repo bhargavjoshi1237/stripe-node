@@ -855,10 +855,14 @@ export class RequestSender {
             );
         })
         .catch((e: any) => {
-          throw new StripeError({
-            message: 'Unable to authenticate the request',
-            exception: e,
-          });
+          // Nothing awaits this promise, so throwing here would leave the
+          // request pending and surface as an unhandled rejection.
+          callback(
+            new StripeError({
+              message: 'Unable to authenticate the request',
+              exception: e,
+            })
+          );
         });
     };
 

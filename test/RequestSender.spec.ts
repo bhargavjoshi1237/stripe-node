@@ -2571,4 +2571,54 @@ describe('RequestSender', () => {
       done();
     });
   });
+
+  describe('authenticator failures', () => {
+    const getRecordingStripe = (config = {}) => {
+      const requestedUrls = [];
+      const client = require('../src/stripe.cjs.node.js')(null, {
+        authenticator: () => Promise.resolve(),
+        httpClient: new FetchHttpClient((url) => {
+          requestedUrls.push(url);
+          return Promise.resolve(new Response('{}', {status: 200}));
+        }),
+        ...config,
+      });
+      return {client, requestedUrls};
+    };
+
+    it('rejects the request when the client authenticator rejects', async () => {
+      const authError = new Error('could not fetch a token');
+      const {client, requestedUrls} = getRecordingStripe({
+        authenticator: () => Promise.reject(authError),
+      });
+
+      const err = await client.customers.create({}).then(
+        () => expect.fail('expected the request to be rejected'),
+        (e) => e
+      );
+      expect(err).to.be.an.instanceOf(StripeError);
+      expect(err.message).to.equal('Unable to authenticate the request');
+      expect(err.raw.exception).to.equal(authError);
+      expect(requestedUrls).to.deep.equal([]);
+    });
+
+    it('rejects the request when a per-request authenticator rejects', async () => {
+      const authError = new Error('could not fetch a token');
+      const {client, requestedUrls} = getRecordingStripe();
+
+      const err = await client.customers
+        .retrieve(
+          'cus_123',
+          {},
+          {authenticator: () => Promise.reject(authError)}
+        )
+        .then(
+          () => expect.fail('expected the request to be rejected'),
+          (e) => e
+        );
+      expect(err).to.be.an.instanceOf(StripeError);
+      expect(err.raw.exception).to.equal(authError);
+      expect(requestedUrls).to.deep.equal([]);
+    });
+  });
 });
